@@ -1,4 +1,12 @@
 {
   "extends": "../../tsconfig.base.json",
-  "include": ["src/**/*.ts", "test/**/*.ts", "*.config.ts"]
+  "compilerOptions": {
+    // Resolve the sibling package at SOURCE. Its `exports` map points at `dist`,
+    // so without this a clean checkout cannot typecheck until core is built —
+    // making typecheck depend on build order for no reason.
+    "paths": {
+      "@agent-proxy/core": ["../core/src/index.ts"]
+    }
+  },
+  "include": ["src/**/*.ts", "test/**/*.ts", "e2e/**/*.ts", "*.config.ts"]
 }
