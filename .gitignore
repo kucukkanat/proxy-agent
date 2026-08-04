@@ -8,3 +8,7 @@ dist/
 coverage/
 .readme-check/
 site/dist/
+# tsdown's dts pass on TypeScript 7 emits declarations next to sources as well
+# as into dist — an artefact of TS7's still-experimental compiler API. They are
+# generated, so they are never committed and biome skips them via this file.
+packages/*/src/**/*.d.ts

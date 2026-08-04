@@ -35,3 +35,10 @@ and `@anthropic-ai/sdk` clients as oracles. Determinism comes from
 the agent loop, tool execution, and stream assembly all run for real.
 
 Unit/integration and E2E are separate commands and must stay that way.
+
+## Stray `.d.ts` files under `src/`
+
+`bun run build` leaves `.d.ts` files beside your sources. That is tsdown's
+declaration pass running against TypeScript 7's experimental compiler API; the
+real output still goes to `dist/`. They are gitignored, so they are harmless —
+just do not be surprised by them, and never commit them.
