@@ -1,0 +1,46 @@
+{
+  "name": "agent-proxy-monorepo",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "examples/*"
+  ],
+  "engines": {
+    "bun": ">=1.3.0"
+  },
+  "scripts": {
+    "typecheck": "bun run --filter '*' typecheck",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "test": "bun test packages/*/test",
+    "test:e2e": "bun run --filter '@agent-proxy/*' test:e2e",
+    "build": "bun run --filter '@agent-proxy/*' build",
+    "changeset": "changeset",
+    "version": "changeset version",
+    "release": "bun run build && changeset publish",
+    "check:pack": "bun run --filter '*' check:pack",
+    "smoke": "bun run --filter '@agent-proxy/example-*' smoke",
+    "check:docs": "bun run scripts/check-readme-examples.ts",
+    "check": "bun run typecheck && bun run lint && bun run check:docs && bun test",
+    "site": "bun run site/build.ts",
+    "site:dev": "bun run site/build.ts && bunx serve site/dist"
+  },
+  "devDependencies": {
+    "@ai-sdk/openai": "^4.0.30",
+    "@ai-sdk/openai-compatible": "^3.0.22",
+    "@anthropic-ai/sdk": "^0.115.0",
+    "@arethetypeswrong/cli": "^0.18.5",
+    "@biomejs/biome": "^2.5.7",
+    "@changesets/cli": "^2.31.1",
+    "@types/bun": "^1.3.14",
+    "ai": "^7.0.51",
+    "fast-check": "^4.9.0",
+    "hono": "^4.13.0",
+    "marked": "^18.0.9",
+    "openai": "^7.4.0",
+    "publint": "^0.3.23",
+    "tsdown": "^0.22.14",
+    "typescript": "^7.0.2"
+  }
+}

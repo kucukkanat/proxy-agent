@@ -1,0 +1,15 @@
+{
+  "name": "@agent-proxy/example-node-server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node index.ts",
+    "smoke": "bun run smoke.ts"
+  },
+  "dependencies": {
+    "@agent-proxy/core": "workspace:*",
+    "@agent-proxy/node": "workspace:*",
+    "@agent-proxy/testkit": "workspace:*",
+    "ai": "^7.0.51"
+  }
+}

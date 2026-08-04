@@ -1,0 +1,33 @@
+{
+  "name": "@agent-proxy/testkit",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "description": "A real LanguageModelV4 that replays a script \u2014 deterministic tests with no mocking",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "check:pack": "publint && attw --pack . --ignore-rules no-resolution cjs-resolves-to-esm"
+  },
+  "peerDependencies": {
+    "ai": "^7.0.38"
+  },
+  "dependencies": {
+    "@ai-sdk/provider": "^4.0.5"
+  },
+  "devDependencies": {
+    "ai": "^7.0.51",
+    "tsdown": "^0.22.14"
+  }
+}

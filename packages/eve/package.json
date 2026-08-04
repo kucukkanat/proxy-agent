@@ -1,0 +1,33 @@
+{
+  "name": "@agent-proxy/eve",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "description": "Serve a Vercel eve agent through agent-proxy",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "check:pack": "publint && attw --pack . --ignore-rules no-resolution cjs-resolves-to-esm",
+    "test:e2e": "bun test e2e"
+  },
+  "peerDependencies": {
+    "@agent-proxy/core": "workspace:*",
+    "eve": ">=0.30.0 <0.31.0",
+    "ai": "^7.0.38"
+  },
+  "devDependencies": {
+    "@agent-proxy/core": "workspace:*",
+    "ai": "^7.0.51"
+  }
+}

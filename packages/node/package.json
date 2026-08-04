@@ -1,0 +1,32 @@
+{
+  "name": "@agent-proxy/node",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "description": "Mount an agent-proxy fetch handler on node:http",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "check:pack": "publint && attw --pack . --ignore-rules no-resolution cjs-resolves-to-esm"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.19.9"
+  },
+  "peerDependencies": {
+    "@agent-proxy/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@agent-proxy/core": "workspace:*"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "name": "@agent-proxy/example-hono",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "bun run index.ts",
+    "smoke": "bun run smoke.ts"
+  },
+  "dependencies": {
+    "@agent-proxy/core": "workspace:*",
+    "@agent-proxy/testkit": "workspace:*",
+    "ai": "^7.0.51",
+    "hono": "^4.13.0"
+  }
+}

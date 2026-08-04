@@ -1,0 +1,38 @@
+{
+  "name": "@agent-proxy/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": false,
+  "description": "Serve AI SDK and eve agents as OpenAI- and Anthropic-compatible APIs",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./serve": {
+      "types": "./dist/serve.d.ts",
+      "import": "./dist/serve.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "check:pack": "publint && attw --pack . --ignore-rules no-resolution cjs-resolves-to-esm"
+  },
+  "peerDependencies": {
+    "ai": "^7.0.38"
+  },
+  "dependencies": {
+    "neverthrow": "^8.2.0",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "ai": "^7.0.51",
+    "tsdown": "^0.22.14"
+  }
+}

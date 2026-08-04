@@ -1,0 +1,29 @@
+{
+  "name": "@agent-proxy/orbs",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "sideEffects": [
+    "./dist/element.js"
+  ],
+  "description": "Thinking orbs — an ambient agent-activity indicator, as a dependency-free custom element",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./element": {
+      "types": "./dist/element.d.ts",
+      "import": "./dist/element.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "check:pack": "publint && attw --pack . --ignore-rules no-resolution cjs-resolves-to-esm"
+  }
+}
