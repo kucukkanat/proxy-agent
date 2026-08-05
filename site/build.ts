@@ -8,6 +8,7 @@
 import { cp, mkdir, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { marked } from 'marked'
+import { createCssVariablesTheme, createHighlighter } from 'shiki'
 
 const ROOT = new URL('..', import.meta.url).pathname
 const SITE = join(ROOT, 'site')
@@ -66,6 +67,55 @@ const PAGES: readonly Page[] = [
 
 const href = (path: string): string => `${BASE}${path}`
 
+// ── syntax highlighting ──────────────────────────────────────────────────────
+// Highlighting happens at build time, so the site ships no highlighter runtime.
+// The CSS-variables theme keeps the palette in style.css with every other design
+// token, rather than baking hex codes into the generated markup.
+const LANGS = ['ts', 'js', 'json', 'sh', 'html', 'css'] as const
+/** Fence languages the docs use that Shiki knows under a different name. */
+const LANG_ALIASES: Readonly<Record<string, string>> = {
+  bash: 'sh',
+  shell: 'sh',
+  console: 'sh',
+  javascript: 'js',
+  typescript: 'ts',
+  tsx: 'ts',
+  jsx: 'js',
+}
+
+const highlighter = await createHighlighter({
+  themes: [createCssVariablesTheme({ name: 'tokens', variablePrefix: '--code-' })],
+  langs: [...LANGS],
+})
+
+const escapeHtml = (text: string): string =>
+  text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+
+const COPY_ICON = `<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+  <rect x="5.75" y="5.75" width="8.5" height="8.5" rx="2" stroke="currentColor" stroke-width="1.4"/>
+  <path d="M10.5 3.75A2 2 0 0 0 8.5 1.75H3.75a2 2 0 0 0-2 2V8.5a2 2 0 0 0 2 2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+</svg>`
+
+/**
+ * A highlighted code block with a copy button. Unknown languages fall back to
+ * plain text so an unfamiliar fence renders rather than failing the build.
+ */
+const codeBlock = (code: string, lang?: string): string => {
+  const requested = lang?.trim().split(/\s+/)[0]?.toLowerCase() ?? ''
+  const resolved = LANG_ALIASES[requested] ?? requested
+  const known = (LANGS as readonly string[]).includes(resolved)
+  const source = code.replace(/\n+$/, '')
+  const body = known
+    ? highlighter.codeToHtml(source, { lang: resolved, theme: 'tokens' })
+    : `<pre><code>${escapeHtml(source)}</code></pre>`
+
+  return `<div class="code-block">
+<button class="copy" type="button" data-copy aria-label="Copy code to clipboard">${COPY_ICON}<span data-copy-label>Copy</span></button>
+${known ? `<span class="code-lang" aria-hidden="true">${escapeHtml(resolved)}</span>` : ''}
+${body}
+</div>`
+}
+
 const MARK = `<svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
   <circle cx="9" cy="9" r="8" stroke="currentColor" stroke-width="1.25" opacity="0.35"/>
   <circle cx="9" cy="9" r="3.2" fill="currentColor"/>
@@ -105,6 +155,7 @@ const shell = (options: {
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'><circle cx='9' cy='9' r='3.2' fill='white'/></svg>">
 <link rel="stylesheet" href="${href('/assets/style.css')}">
 ${options.orbs === true ? `<script type="module" src="${href('/assets/orbs.js')}"></script>` : ''}
+<script type="module" src="${href('/assets/copy.js')}"></script>
 </head>
 <body>
 ${nav()}
@@ -173,7 +224,8 @@ const landing = (): string => {
       so it already <em>is</em> the middleware. Bun, Deno, Hono, Next.js and Cloudflare
       take it directly; Node needs a one-line bridge.
     </p>
-<pre><code>import { createAgentProxy } from '@agent-proxy/core'
+${codeBlock(
+  `import { createAgentProxy } from '@agent-proxy/core'
 import { ToolLoopAgent } from 'ai'
 import { openai } from '@ai-sdk/openai'
 
@@ -187,12 +239,16 @@ const proxy = createAgentProxy({
   authorize: 'public',
 })
 
-Bun.serve({ fetch: proxy, idleTimeout: 0 })</code></pre>
+Bun.serve({ fetch: proxy, idleTimeout: 0 })`,
+  'ts',
+)}
     <p class="section-lede">Now point anything at it:</p>
-<pre><code>ANTHROPIC_BASE_URL=http://localhost:3000 claude -p "explain this repo"
+${codeBlock(
+  `ANTHROPIC_BASE_URL=http://localhost:3000 claude -p "explain this repo"
 
-OPENAI_BASE_URL=http://localhost:3000/v1 cursor
-</code></pre>
+OPENAI_BASE_URL=http://localhost:3000/v1 cursor`,
+  'sh',
+)}
   </section>
 
   <section class="wrap">
@@ -262,6 +318,7 @@ await rm(OUT, { recursive: true, force: true })
 await mkdir(join(OUT, 'docs'), { recursive: true })
 
 marked.setOptions({ gfm: true })
+marked.use({ renderer: { code: ({ text, lang }) => codeBlock(text, lang) } })
 
 await writeFile(join(OUT, 'index.html'), landing())
 

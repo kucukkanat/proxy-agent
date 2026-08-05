@@ -30,6 +30,20 @@
   --space-16: 4rem;
   --space-24: 6rem;
 
+  /* Syntax palette. Shiki's css-variables theme emits these names directly, so
+     the highlighted markup carries no colours of its own. */
+  --code-background: var(--bg-inset);
+  --code-foreground: #c9d1d9;
+  --code-token-comment: var(--fg-faint);
+  --code-token-keyword: #ff7b72;
+  --code-token-string: #a5d6ff;
+  --code-token-string-expression: #a5d6ff;
+  --code-token-constant: #79c0ff;
+  --code-token-function: #d2a8ff;
+  --code-token-parameter: #ffa657;
+  --code-token-punctuation: #8b949e;
+  --code-token-link: #79c0ff;
+
   --radius: 8px;
   --radius-lg: 14px;
   --border-width: 1px;
@@ -269,6 +283,75 @@ code {
 }
 pre code {
   color: var(--fg-muted);
+}
+pre.shiki code {
+  color: inherit;
+}
+
+.code-block {
+  position: relative;
+  margin: 0 0 var(--space-6);
+}
+.code-block pre {
+  margin: 0;
+  padding-top: var(--space-6);
+}
+.code-lang {
+  position: absolute;
+  top: var(--space-3);
+  left: var(--space-6);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg-faint);
+  pointer-events: none;
+}
+.copy {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-raised);
+  color: var(--fg-muted);
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  cursor: pointer;
+  /* Revealed on hover so it never competes with the code, but always reachable
+     by keyboard and always visible on touch, where there is no hover. */
+  opacity: 0;
+  transition:
+    opacity var(--duration) var(--ease),
+    color var(--duration) var(--ease),
+    border-color var(--duration) var(--ease);
+}
+.code-block:hover .copy,
+.copy:focus-visible,
+.copy[data-state] {
+  opacity: 1;
+}
+.copy:hover {
+  color: var(--fg);
+  border-color: var(--border-strong);
+}
+.copy[data-state="copied"] {
+  color: var(--fg);
+  border-color: var(--fg-faint);
+}
+.copy[data-state="error"] {
+  color: var(--code-token-keyword);
+  border-color: var(--code-token-keyword);
+}
+@media (hover: none) {
+  .copy {
+    opacity: 1;
+  }
 }
 
 /* ── docs ───────────────────────────────────────────────────────────────── */
